@@ -24,5 +24,8 @@ Thumbs.db
 vercel.cmd
 .vercel
 
+# Scripts
+*.bat
+
 # Keep data directory but ignore leads in production
 # data/leads.json  <-- intentionally tracked (Railway has persistent FS)
