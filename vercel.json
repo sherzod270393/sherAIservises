@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "rewrites": [],
+  "env": {
+    "ADMIN_API_TOKEN": "@admin-api-token"
+  }
+}

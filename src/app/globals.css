@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FAFAFA;
+    color: #111315;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  code, .font-mono {
+    font-family: 'Consolas', 'Cascadia Code', 'Courier New', monospace;
+  }
+
+  ::selection {
+    background-color: #EFF6FF;
+    color: #1E40AF;
+  }
+}

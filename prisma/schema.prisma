@@ -1,0 +1,80 @@
+// Готовая схема Prisma для миграции с JSON-хранилища на PostgreSQL.
+// Для активации задайте DATABASE_URL в .env и выполните `npx prisma migrate dev`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CaseStudy {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  category       String
+  categoryLabel  String
+  tags           String[]
+  task           String
+  solution       String
+  promptApproach String
+  tools          String[]
+  result         String
+  metrics        Json
+  published      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}
+
+model ProductOffering {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  type        String
+  typeLabel   String
+  title       String
+  description String
+  status      String
+  statusLabel String
+  ctaLabel    String
+  features    String[]
+  priceLabel  String
+  currency    String       @default("USD")
+  orders      OrderIntent[]
+  accesses    UserAccess[]
+}
+
+model LeadSubmission {
+  id                  String   @id @default(cuid())
+  format              String
+  targetOfferingId    String?
+  targetOfferingTitle String?
+  name                String
+  contact             String
+  company             String?
+  message             String
+  status              String   @default("new")
+  createdAt           DateTime @default(now())
+}
+
+model OrderIntent {
+  id              String          @id @default(cuid())
+  userId          String
+  offeringId      String
+  offering        ProductOffering @relation(fields: [offeringId], references: [id])
+  amount          Int
+  currency        String
+  paymentProvider String
+  paymentStatus   String          @default("pending")
+  createdAt       DateTime        @default(now())
+}
+
+model UserAccess {
+  id              String          @id @default(cuid())
+  userId          String
+  offeringId      String
+  offering        ProductOffering @relation(fields: [offeringId], references: [id])
+  orderId         String
+  accessGrantedAt DateTime        @default(now())
+  expiresAt       DateTime?
+}
