@@ -184,20 +184,20 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
         <div
           role="dialog"
           aria-label="ИИ-помощник Mirsadikov Sherzod"
-          className="flex h-[500px] max-h-[calc(100vh-2rem)] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
+          className="flex h-[500px] max-h-[calc(100vh-2rem)] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sky-lg"
         >
           {/* Шапка чата */}
-          <div className="flex items-center justify-between border-b border-line bg-ink px-4 py-3 text-surface">
+          <div className="flex items-center justify-between border-b border-sky-500/20 bg-gradient-to-r from-sky-600 to-blue-600 px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-surface">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-sm">
                 <Bot className="h-4 w-4" />
               </div>
               <div>
-                <div className="text-sm font-semibold leading-tight">
+                <div className="text-sm font-bold leading-tight">
                   ИИ-помощник
                 </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-surface/75">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-sky-100">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
                   <span>Онлайн · Вопросы и расчёт стоимости</span>
                 </div>
               </div>
@@ -206,7 +206,7 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="rounded-lg p-1.5 text-surface/75 transition-colors hover:bg-surface/10 hover:text-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-surface/40"
+              className="rounded-lg p-1.5 text-sky-100 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               aria-label="Закрыть чат помощника"
             >
               <X className="h-4 w-4" />
@@ -214,13 +214,13 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
           </div>
 
           {/* Промо-строка */}
-          <div className="flex items-center gap-1.5 border-b border-line bg-accent-soft px-4 py-2 text-[11px] font-medium text-accent">
+          <div className="flex items-center gap-1.5 border-b border-sky-100 bg-sky-50 px-4 py-2 text-[11px] font-bold text-sky-700">
             <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>Акция 1 месяц: услуги до $100 вместо $499</span>
           </div>
 
           {/* Сообщения */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-canvas p-4">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-[#F4F9FF] p-4">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -231,8 +231,8 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:text-[13px] ${
                     msg.role === 'user'
-                      ? 'rounded-br-sm bg-ink text-surface'
-                      : 'rounded-bl-sm border border-line bg-surface text-ink-secondary'
+                      ? 'rounded-br-sm bg-gradient-to-r from-sky-600 to-blue-600 font-medium text-white shadow-sm'
+                      : 'rounded-bl-sm border border-sky-200/80 bg-white text-ink-secondary shadow-sm'
                   }`}
                 >
                   {msg.role === 'user' ? (
@@ -312,11 +312,11 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Открыть ИИ-помощника"
-          className="group flex items-center gap-2.5 rounded-full border border-ink/10 bg-ink px-4 py-3 text-sm font-medium text-surface shadow-lg transition-all hover:-translate-y-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+          className="group flex items-center gap-2.5 rounded-full border border-sky-400/40 bg-gradient-to-r from-sky-600 to-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sky-lg transition-all hover:-translate-y-0.5 hover:from-sky-500 hover:to-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         >
           <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300" />
           </span>
           <Bot className="h-4 w-4" />
           <span>ИИ-помощник</span>

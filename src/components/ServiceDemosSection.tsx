@@ -95,7 +95,7 @@ function DemoVideoCard({
 
   return (
     <article
-      className={`group flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface transition-all hover:border-ink/30 hover:shadow-sm ${spanClass}`}
+      className={`group flex flex-col justify-between overflow-hidden rounded-2xl border border-sky-200/80 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-sky ${spanClass}`}
     >
       {/* Плеер промо-ролика */}
       <div className="relative aspect-video w-full overflow-hidden bg-[#0B0E14]">
@@ -167,7 +167,7 @@ function DemoVideoCard({
           <button
             type="button"
             onClick={onSelect}
-            className="inline-flex items-center gap-1 text-xs font-medium text-ink transition-colors hover:text-accent sm:text-sm"
+            className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700 transition-colors hover:bg-sky-600 hover:text-white sm:text-sm"
           >
             <span>Заказать по акции</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -198,15 +198,15 @@ export function ServiceDemosSection({
   const serviceById = new Map(services.map((s) => [s.id, s]));
 
   return (
-    <section id="demos" className="border-b border-line bg-surface py-16 sm:py-24">
+    <section id="demos" className="border-b border-sky-200/80 bg-white py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-accent">
+            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-accent">
               <Film className="h-3.5 w-3.5" />
               <span>Видеодемонстрация услуг</span>
             </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
               Как работают решения на практике
             </h2>
             <p className="mt-2 text-sm text-ink-secondary sm:text-base">

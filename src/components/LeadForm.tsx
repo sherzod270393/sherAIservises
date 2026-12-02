@@ -98,14 +98,14 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
   };
 
   return (
-    <section id="lead-form" className="bg-canvas py-16 sm:py-24">
+    <section id="lead-form" className="bg-gradient-to-b from-[#F0F7FF] to-sky-100/60 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 rounded-2xl border border-line bg-surface p-6 sm:p-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 rounded-3xl border border-sky-200/90 bg-white/95 p-6 shadow-sky sm:p-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-wider text-accent">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
               Заявка и предзапись
             </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
               Обсудить задачу или записаться на продукт
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
@@ -114,19 +114,29 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
               стоимости.
             </p>
 
-            <div className="mt-8 space-y-3 border-t border-line pt-6 text-sm text-ink-secondary">
+            <div className="mt-8 space-y-3 border-t border-sky-100 pt-6 text-sm text-ink-secondary">
               <div>
-                <span className="font-mono text-xs text-ink-muted">Форматы:</span>
-                <p className="mt-0.5 text-ink">
+                <span className="font-mono text-xs font-bold text-sky-700">Форматы:</span>
+                <p className="mt-0.5 font-medium text-ink">
                   Разработка под ключ • Предзапись на курсы и шаблоны •
                   Партнёрство
                 </p>
               </div>
               <div>
-                <span className="font-mono text-xs text-ink-muted">
-                  Время ответа:
+                <span className="font-mono text-xs font-bold text-sky-700">
+                  Прямая связь:
                 </span>
-                <p className="mt-0.5 text-ink">Обычно в течение рабочего дня</p>
+                <p className="mt-0.5 font-mono text-xs font-semibold text-ink sm:text-sm">
+                  +998994894049 · +998770013334 · Помощник: +998952251122
+                </p>
+              </div>
+              <div>
+                <span className="font-mono text-xs font-bold text-sky-700">
+                  Офис:
+                </span>
+                <p className="mt-0.5 text-ink">
+                  г. Ташкент, Шайхонтохурский район, ул. Bog&apos;ko&apos;cha 20
+                </p>
               </div>
             </div>
           </div>
@@ -165,14 +175,15 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                         <button
                           key={opt.value}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => {
                             setFormat(opt.value);
                             setTargetOfferingId('');
                           }}
-                          className={`rounded-lg border px-3 py-2.5 text-sm font-medium transition-all ${
+                          className={`rounded-xl border px-3 py-2.5 text-sm font-bold transition-all ${
                             active
-                              ? 'border-accent bg-accent-soft text-accent'
-                              : 'border-line bg-canvas text-ink-secondary hover:border-ink/30 hover:text-ink'
+                              ? 'border-sky-500 bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sky'
+                              : 'border-sky-200 bg-sky-50/50 text-ink hover:border-sky-400 hover:bg-sky-50 hover:text-accent'
                           }`}
                         >
                           {opt.label}
@@ -311,7 +322,7 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-6 py-3 text-sm font-medium text-surface transition-all hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sky transition-all hover:from-sky-500 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   <Send className="h-4 w-4" />
                   <span>{submitting ? 'Отправка...' : 'Отправить заявку'}</span>

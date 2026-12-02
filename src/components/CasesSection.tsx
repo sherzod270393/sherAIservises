@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { ArrowUpRight, X, CheckCircle2, Layers } from 'lucide-react';
 import type { CaseStudy, CaseCategory } from '@/types';
 
@@ -21,6 +21,17 @@ export function CasesSection({ initialCases }: CasesSectionProps) {
   const [activeFilter, setActiveFilter] = useState<'all' | CaseCategory>('all');
   const [isLoading, setIsLoading] = useState(false);
   const [selectedCase, setSelectedCase] = useState<CaseStudy | null>(null);
+
+  useEffect(() => {
+    if (!selectedCase) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedCase(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCase]);
 
   const handleFilterChange = async (category: 'all' | CaseCategory) => {
     setActiveFilter(category);
@@ -50,14 +61,14 @@ export function CasesSection({ initialCases }: CasesSectionProps) {
   }, [cases, activeFilter]);
 
   return (
-    <section id="cases" className="border-b border-line bg-canvas py-16 sm:py-24">
+    <section id="cases" className="border-b border-sky-200/80 bg-gradient-to-b from-[#F0F7FF] to-sky-50/50 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-accent">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
               Портфолио
             </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
               Реализованные кейсы
             </h2>
             <p className="mt-2 max-w-xl text-sm text-ink-secondary sm:text-base">
@@ -66,7 +77,7 @@ export function CasesSection({ initialCases }: CasesSectionProps) {
             </p>
           </div>
 
-          {/* Фильтры по направлениям */}
+          {/* Фильтры по направлениям — жирный шрифт вкладок */}
           <div
             className="flex flex-wrap gap-2"
             role="tablist"
@@ -81,10 +92,10 @@ export function CasesSection({ initialCases }: CasesSectionProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => handleFilterChange(tab.id)}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition-all sm:text-sm ${
+                  className={`rounded-xl border px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
                     isActive
-                      ? 'border-accent bg-accent-soft text-accent'
-                      : 'border-line bg-surface text-ink-secondary hover:border-ink/30 hover:text-ink'
+                      ? 'border-sky-500 bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sky'
+                      : 'border-sky-200 bg-white text-ink hover:border-sky-400 hover:bg-sky-50 hover:text-accent'
                   }`}
                 >
                   {tab.label}
@@ -103,18 +114,18 @@ export function CasesSection({ initialCases }: CasesSectionProps) {
           {visibleCases.map((item) => (
             <article
               key={item.id}
-              className="group flex flex-col justify-between rounded-xl border border-line bg-surface p-6 transition-all hover:border-ink/30 hover:shadow-sm sm:p-7"
+              className="group flex flex-col justify-between rounded-2xl border border-sky-200/80 bg-white/95 p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-sky sm:p-7"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-md bg-accent-soft px-2.5 py-1 font-mono text-xs font-medium text-accent">
+                  <span className="rounded-lg bg-sky-100 px-3 py-1 font-mono text-xs font-bold text-sky-800">
                     {item.categoryLabel}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {item.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded border border-line px-2 py-0.5 font-mono text-[11px] text-ink-muted"
+                        className="rounded-md border border-sky-200 bg-sky-50/70 px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary"
                       >
                         {tag}
                       </span>
@@ -122,38 +133,38 @@ export function CasesSection({ initialCases }: CasesSectionProps) {
                   </div>
                 </div>
 
-                <h3 className="mt-4 text-lg font-semibold leading-snug text-ink sm:text-xl">
+                <h3 className="mt-4 text-lg font-bold leading-snug text-ink sm:text-xl">
                   {item.title}
                 </h3>
 
                 <dl className="mt-5 space-y-3 text-sm">
                   <div>
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                    <dt className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                       Задача
                     </dt>
                     <dd className="mt-0.5 text-ink-secondary">{item.task}</dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                    <dt className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted">
                       Решение
                     </dt>
                     <dd className="mt-0.5 text-ink-secondary">{item.solution}</dd>
                   </div>
-                  <div className="rounded-lg border border-line bg-canvas p-3">
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                  <div className="rounded-xl border border-sky-200 bg-sky-50/80 p-3.5">
+                    <dt className="font-mono text-[11px] font-bold uppercase tracking-wider text-sky-700">
                       Результат
                     </dt>
-                    <dd className="mt-0.5 font-medium text-ink">{item.result}</dd>
+                    <dd className="mt-0.5 font-semibold text-ink">{item.result}</dd>
                   </div>
                 </dl>
               </div>
 
-              <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
-                <div className="flex flex-wrap gap-1.5">
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-sky-100 pt-4">
+                <div className="flex flex-wrap gap-2">
                   {item.tools.slice(0, 3).map((tool) => (
                     <span
                       key={tool}
-                      className="font-mono text-xs text-ink-muted"
+                      className="font-mono text-xs font-medium text-ink-muted"
                     >
                       {tool}
                     </span>
@@ -162,7 +173,7 @@ export function CasesSection({ initialCases }: CasesSectionProps) {
                 <button
                   type="button"
                   onClick={() => setSelectedCase(item)}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-ink transition-colors group-hover:text-accent"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-sky-50 px-3 py-1.5 text-sm font-bold text-sky-700 transition-colors group-hover:bg-sky-600 group-hover:text-white"
                 >
                   <span>Детали кейса</span>
                   <ArrowUpRight className="h-4 w-4" />

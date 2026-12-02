@@ -29,14 +29,14 @@ export function OfferingsSection({
   return (
     <>
       {/* Блок «Услуги под заказ» */}
-      <section id="services" className="border-b border-line bg-surface py-16 sm:py-24">
+      <section id="services" className="border-b border-sky-200/80 bg-white py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-wider text-accent">
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
                 Услуги
               </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Разработка и внедрение под ключ
               </h2>
               <p className="mt-2 text-sm text-ink-secondary sm:text-base">
@@ -45,13 +45,13 @@ export function OfferingsSection({
               </p>
             </div>
 
-            <div className="inline-flex items-start gap-2.5 rounded-xl border border-accent/25 bg-accent-soft px-4 py-3 text-xs sm:items-center">
-              <Tag className="mt-0.5 h-4 w-4 shrink-0 text-accent sm:mt-0" />
+            <div className="inline-flex items-start gap-2.5 rounded-2xl border border-sky-300 bg-gradient-to-r from-sky-50 to-blue-50 px-4 py-3 text-xs shadow-sm sm:items-center">
+              <Tag className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 sm:mt-0" />
               <div>
-                <p className="font-mono font-semibold uppercase tracking-wide text-accent">
+                <p className="font-mono font-bold uppercase tracking-wide text-sky-700">
                   {PROMO_PERIOD_LABEL}
                 </p>
-                <p className="mt-0.5 text-ink-secondary">
+                <p className="mt-0.5 font-medium text-ink-secondary">
                   Все услуги до $100 вместо стандартной стоимости{' '}
                   <span className="font-mono line-through">$499</span>
                 </p>
@@ -59,18 +59,18 @@ export function OfferingsSection({
             </div>
           </div>
 
-          <div className="mt-10 divide-y divide-line rounded-xl border border-line bg-canvas">
+          <div className="mt-10 divide-y divide-sky-100 rounded-2xl border border-sky-200/90 bg-gradient-to-b from-[#F4F9FF] to-white shadow-sm">
             {services.map((service, index) => (
               <div
                 key={service.id}
-                className="grid grid-cols-1 gap-6 p-6 transition-colors hover:bg-surface lg:grid-cols-12 lg:items-start lg:p-7"
+                className="grid grid-cols-1 gap-6 p-6 transition-colors hover:bg-sky-50/70 lg:grid-cols-12 lg:items-start lg:p-7"
               >
                 <div className="lg:col-span-5">
                   <div className="flex items-start gap-3">
-                    <span className="mt-1 font-mono text-xs text-ink-muted">
+                    <span className="mt-1 font-mono text-xs font-bold text-sky-600">
                       {String(index + 1).padStart(2, '0')}
                     </span>
-                    <h3 className="text-lg font-semibold text-ink">
+                    <h3 className="text-lg font-bold text-ink">
                       {service.title}
                     </h3>
                   </div>
@@ -131,7 +131,7 @@ export function OfferingsSection({
                         title: service.title,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-all hover:border-accent hover:text-accent"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-300 bg-white px-4 py-2 text-sm font-bold text-ink shadow-sm transition-all hover:border-sky-500 hover:bg-sky-600 hover:text-white"
                   >
                     <span>Заказать</span>
                     <ArrowRight className="h-4 w-4" />
@@ -144,14 +144,14 @@ export function OfferingsSection({
       </section>
 
       {/* Витрина «Продукты и курсы» */}
-      <section id="products" className="border-b border-line bg-canvas py-16 sm:py-24">
+      <section id="products" className="border-b border-sky-200/80 bg-gradient-to-b from-[#F0F7FF] to-sky-50/70 py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-wider text-accent">
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
                 Продукты и курсы
               </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Образовательная и цифровая витрина
               </h2>
               <p className="mt-2 text-sm text-ink-secondary sm:text-base">
@@ -159,17 +159,17 @@ export function OfferingsSection({
                 построенные на реальных коммерческих проектах.
               </p>
             </div>
-            <div className="inline-flex items-center gap-1.5 font-mono text-xs text-ink-muted">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3.5 py-1.5 font-mono text-xs font-semibold text-sky-700 shadow-sm">
               <Sparkles className="h-3.5 w-3.5 text-accent" />
               <span>Доступна ранняя предзапись</span>
             </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
               <div
                 key={product.id}
-                className="flex flex-col justify-between rounded-xl border border-line bg-surface p-6 transition-all hover:border-ink/30"
+                className="flex flex-col justify-between rounded-2xl border border-sky-200/80 bg-white/95 p-6 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-sky"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -214,7 +214,7 @@ export function OfferingsSection({
                         title: product.title,
                       })
                     }
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-surface transition-colors hover:bg-accent"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sky transition-all hover:from-sky-500 hover:to-blue-600"
                   >
                     <span>{product.ctaLabel}</span>
                     <ArrowRight className="h-4 w-4" />

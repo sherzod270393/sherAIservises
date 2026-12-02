@@ -270,14 +270,14 @@ export function AdminDashboard() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex gap-2 border-b border-line pb-4">
+        <div className="flex flex-wrap gap-2 border-b border-sky-200 pb-4">
           <button
             type="button"
             onClick={() => setActiveTab('leads')}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${
               activeTab === 'leads'
-                ? 'bg-ink text-surface'
-                : 'border border-line bg-surface text-ink-secondary hover:text-ink'
+                ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sky'
+                : 'border border-sky-200 bg-white text-ink hover:border-sky-400 hover:text-accent'
             }`}
           >
             Входящие заявки ({leads.length})
@@ -285,10 +285,10 @@ export function AdminDashboard() {
           <button
             type="button"
             onClick={() => setActiveTab('cases')}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+            className={`rounded-xl px-4 py-2 text-sm font-bold transition-all ${
               activeTab === 'cases'
-                ? 'bg-ink text-surface'
-                : 'border border-line bg-surface text-ink-secondary hover:text-ink'
+                ? 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sky'
+                : 'border border-sky-200 bg-white text-ink hover:border-sky-400 hover:text-accent'
             }`}
           >
             Кейсы ({cases.length})

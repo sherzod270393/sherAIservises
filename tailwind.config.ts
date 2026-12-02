@@ -9,23 +9,29 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: '#FAFAFA',
+        canvas: '#F0F7FF',
         surface: '#FFFFFF',
+        'surface-blue': '#E6F2FF',
         ink: {
-          DEFAULT: '#111315',
-          secondary: '#525866',
-          muted: '#7A818E',
+          DEFAULT: '#0A1628',
+          secondary: '#334E68',
+          muted: '#486581',
         },
-        line: '#E5E7EB',
+        line: '#CCE2F8',
         accent: {
-          DEFAULT: '#1E40AF',
-          hover: '#1D4ED8',
-          soft: '#EFF6FF',
+          DEFAULT: '#0284C7',
+          hover: '#0369A1',
+          bright: '#38BDF8',
+          soft: '#E0F2FE',
         },
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'system-ui', 'sans-serif'],
-        mono: ['Consolas', 'Cascadia Code', 'ui-monospace', 'monospace'],
+        sans: ['Manrope Variable', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Consolas', 'Cascadia Code', 'ui-monospace', 'monospace'],
+      },
+      boxShadow: {
+        sky: '0 10px 30px -10px rgba(2, 132, 199, 0.16)',
+        'sky-lg': '0 20px 45px -15px rgba(2, 132, 199, 0.24)',
       },
     },
   },
