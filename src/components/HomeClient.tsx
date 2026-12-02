@@ -9,11 +9,13 @@ import type {
 } from '@/types';
 import { Header } from './Header';
 import { Hero } from './Hero';
+import { ServiceDemosSection } from './ServiceDemosSection';
 import { CasesSection } from './CasesSection';
 import { OfferingsSection } from './OfferingsSection';
 import { AboutMethodology } from './AboutMethodology';
 import { LeadForm } from './LeadForm';
 import { Footer } from './Footer';
+import { AiAssistantWidget } from './AiAssistantWidget';
 
 interface HomeClientProps {
   initialCases: CaseStudy[];
@@ -53,6 +55,10 @@ export function HomeClient({
       <Header />
       <main className="flex-1">
         <Hero />
+        <ServiceDemosSection
+          services={services}
+          onSelectOffering={handleSelectOffering}
+        />
         <CasesSection initialCases={initialCases} />
         <OfferingsSection
           services={services}
@@ -67,6 +73,7 @@ export function HomeClient({
         />
       </main>
       <Footer />
+      <AiAssistantWidget onSelectOffering={handleSelectOffering} />
     </div>
   );
 }

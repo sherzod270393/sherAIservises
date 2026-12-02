@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 const NAV_ITEMS = [
+  { label: 'Видео', href: '#demos' },
   { label: 'Кейсы', href: '#cases' },
   { label: 'Услуги', href: '#services' },
   { label: 'Продукты и курсы', href: '#products' },
@@ -17,21 +18,21 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:h-24 sm:px-6 lg:px-8">
         {/* Логотип в левом верхнем углу */}
         <Link
           href="/"
-          className="group flex shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+          className="group flex shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
           aria-label="Mirsadikov Sherzod Ai — На главную"
         >
-          <span className="overflow-hidden rounded-lg bg-black p-0.5 shadow-sm ring-1 ring-black/10 transition-transform duration-200 group-hover:scale-[1.02]">
+          <span className="relative flex h-[58px] w-[148px] items-center justify-center overflow-hidden rounded-xl bg-black shadow-sm ring-1 ring-black/15 transition-transform duration-200 group-hover:scale-[1.02] sm:h-[76px] sm:w-[196px]">
             <Image
               src="/images/logo.jpg"
               alt="Mirsadikov Sherzod Ai"
               width={1024}
               height={682}
               priority
-              className="h-11 w-auto rounded-md object-contain sm:h-[52px]"
+              className="h-full w-full scale-110 object-contain"
             />
           </span>
         </Link>

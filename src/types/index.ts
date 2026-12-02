@@ -40,6 +40,8 @@ export interface ServiceItem {
   deliverables: string[];
   timeline: string;
   priceFrom: string;
+  originalPrice?: string;
+  promoLabel?: string;
 }
 
 export type OfferingStatus = 'available' | 'preorder' | 'coming_soon';

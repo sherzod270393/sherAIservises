@@ -66,3 +66,21 @@ export const caseCreateSchema = z.object({
 });
 
 export const caseUpdateSchema = caseCreateSchema.partial();
+
+export const assistantQuerySchema = z.object({
+  message: z
+    .string()
+    .trim()
+    .min(1, 'Введите вопрос')
+    .max(1000, 'Вопрос слишком длинный (максимум 1000 символов)'),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().trim().min(1).max(1500),
+      })
+    )
+    .max(12)
+    .optional()
+    .default([]),
+});

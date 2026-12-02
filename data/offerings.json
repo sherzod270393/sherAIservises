@@ -12,7 +12,9 @@
         "Тестирование на реальных диалогах и метрики качества"
       ],
       "timeline": "от 7 дней",
-      "priceFrom": "от $600"
+      "priceFrom": "от $95",
+      "originalPrice": "$499",
+      "promoLabel": "Акция 1 месяц"
     },
     {
       "id": "srv-telegram-bots",
@@ -26,7 +28,9 @@
         "Развёртывание на сервере с мониторингом 24/7"
       ],
       "timeline": "от 5 дней",
-      "priceFrom": "от $450"
+      "priceFrom": "от $89",
+      "originalPrice": "$499",
+      "promoLabel": "Акция 1 месяц"
     },
     {
       "id": "srv-automation",
@@ -40,7 +44,9 @@
         "Логирование ошибок и документация для команды"
       ],
       "timeline": "от 4 дней",
-      "priceFrom": "от $400"
+      "priceFrom": "от $79",
+      "originalPrice": "$499",
+      "promoLabel": "Акция 1 месяц"
     },
     {
       "id": "srv-ad-media",
@@ -54,7 +60,9 @@
         "Адаптация форматов под рекламные кабинеты"
       ],
       "timeline": "от 3 дней",
-      "priceFrom": "от $350"
+      "priceFrom": "от $69",
+      "originalPrice": "$499",
+      "promoLabel": "Акция 1 месяц"
     },
     {
       "id": "srv-prompt-audit",
@@ -68,7 +76,9 @@
         "Рекомендации по выбору моделей и параметров"
       ],
       "timeline": "2–4 дня",
-      "priceFrom": "от $250"
+      "priceFrom": "от $49",
+      "originalPrice": "$499",
+      "promoLabel": "Акция 1 месяц"
     }
   ],
   "products": [

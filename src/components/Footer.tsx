@@ -21,6 +21,9 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center gap-6 text-xs text-ink-secondary">
+          <a href="#demos" className="hover:text-ink">
+            Видео
+          </a>
           <a href="#cases" className="hover:text-ink">
             Кейсы
           </a>
