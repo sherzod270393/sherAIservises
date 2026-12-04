@@ -8,6 +8,18 @@ import type {
   ServiceItem,
 } from '@/types';
 
+const writeQueues = new Map<string, Promise<unknown>>();
+
+function withWriteLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const previous = writeQueues.get(key) ?? Promise.resolve();
+  const next = previous.then(fn, fn);
+  writeQueues.set(
+    key,
+    next.catch(() => undefined)
+  );
+  return next;
+}
+
 const resolveDataDir = (): string => {
   const envDir = process.env.DATA_DIR;
   if (envDir && envDir.trim().length > 0) {
@@ -44,7 +56,8 @@ const writeJsonFile = async <T>(fileName: string, data: T): Promise<void> => {
   const dir = resolveDataDir();
   await ensureDir(dir);
   const filePath = path.join(dir, fileName);
-  const tmpPath = `${filePath}.${Date.now()}.tmp`;
+  const uniq = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const tmpPath = `${filePath}.${uniq}.tmp`;
 
   await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf-8');
   await fs.rename(tmpPath, filePath);
@@ -70,35 +83,41 @@ export const storage = {
   },
 
   async createCase(newCase: CaseStudy): Promise<CaseStudy> {
-    const cases = await readJsonFile<CaseStudy[]>('cases.json', []);
-    const exists = cases.some((c) => c.slug === newCase.slug);
-    if (exists) {
-      throw new Error('CASE_SLUG_EXISTS');
-    }
-    cases.unshift(newCase);
-    await writeJsonFile('cases.json', cases);
-    return newCase;
+    return withWriteLock('cases.json', async () => {
+      const cases = await readJsonFile<CaseStudy[]>('cases.json', []);
+      const exists = cases.some((c) => c.slug === newCase.slug);
+      if (exists) {
+        throw new Error('CASE_SLUG_EXISTS');
+      }
+      cases.unshift(newCase);
+      await writeJsonFile('cases.json', cases);
+      return newCase;
+    });
   },
 
   async updateCase(
     slug: string,
     patch: Partial<Omit<CaseStudy, 'id' | 'slug' | 'createdAt'>>
   ): Promise<CaseStudy | null> {
-    const cases = await readJsonFile<CaseStudy[]>('cases.json', []);
-    const idx = cases.findIndex((c) => c.slug === slug);
-    if (idx === -1) return null;
+    return withWriteLock('cases.json', async () => {
+      const cases = await readJsonFile<CaseStudy[]>('cases.json', []);
+      const idx = cases.findIndex((c) => c.slug === slug);
+      if (idx === -1) return null;
 
-    cases[idx] = { ...cases[idx], ...patch };
-    await writeJsonFile('cases.json', cases);
-    return cases[idx];
+      cases[idx] = { ...cases[idx], ...patch, slug: cases[idx].slug };
+      await writeJsonFile('cases.json', cases);
+      return cases[idx];
+    });
   },
 
   async deleteCase(slug: string): Promise<boolean> {
-    const cases = await readJsonFile<CaseStudy[]>('cases.json', []);
-    const next = cases.filter((c) => c.slug !== slug);
-    if (next.length === cases.length) return false;
-    await writeJsonFile('cases.json', next);
-    return true;
+    return withWriteLock('cases.json', async () => {
+      const cases = await readJsonFile<CaseStudy[]>('cases.json', []);
+      const next = cases.filter((c) => c.slug !== slug);
+      if (next.length === cases.length) return false;
+      await writeJsonFile('cases.json', next);
+      return true;
+    });
   },
 
   async getOfferings(): Promise<OfferingsStore> {
@@ -116,23 +135,27 @@ export const storage = {
   },
 
   async createLead(lead: LeadSubmission): Promise<LeadSubmission> {
-    const leads = await readJsonFile<LeadSubmission[]>('leads.json', []);
-    leads.unshift(lead);
-    await writeJsonFile('leads.json', leads);
-    return lead;
+    return withWriteLock('leads.json', async () => {
+      const leads = await readJsonFile<LeadSubmission[]>('leads.json', []);
+      leads.unshift(lead);
+      await writeJsonFile('leads.json', leads);
+      return lead;
+    });
   },
 
   async updateLeadStatus(
     id: string,
     status: LeadStatus
   ): Promise<LeadSubmission | null> {
-    const leads = await readJsonFile<LeadSubmission[]>('leads.json', []);
-    const idx = leads.findIndex((l) => l.id === id);
-    if (idx === -1) return null;
+    return withWriteLock('leads.json', async () => {
+      const leads = await readJsonFile<LeadSubmission[]>('leads.json', []);
+      const idx = leads.findIndex((l) => l.id === id);
+      if (idx === -1) return null;
 
-    leads[idx] = { ...leads[idx], status };
-    await writeJsonFile('leads.json', leads);
-    return leads[idx];
+      leads[idx] = { ...leads[idx], status };
+      await writeJsonFile('leads.json', leads);
+      return leads[idx];
+    });
   },
 
   async healthCheck(): Promise<{ ok: boolean; dataDir: string }> {

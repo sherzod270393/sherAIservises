@@ -1,8 +1,13 @@
+import crypto from 'crypto';
 import { NextRequest } from 'next/server';
 
+function hashToken(value: string): Buffer {
+  return crypto.createHash('sha256').update(value, 'utf8').digest();
+}
+
 export function isAdminAuthorized(req: NextRequest): boolean {
-  const configuredToken = process.env.ADMIN_API_TOKEN;
-  if (!configuredToken || configuredToken.trim().length === 0) {
+  const configuredToken = process.env.ADMIN_API_TOKEN?.trim();
+  if (!configuredToken || configuredToken.length === 0) {
     return false;
   }
 
@@ -12,5 +17,12 @@ export function isAdminAuthorized(req: NextRequest): boolean {
   }
 
   const providedToken = authHeader.slice('Bearer '.length).trim();
-  return providedToken.length > 0 && providedToken === configuredToken;
+  if (providedToken.length === 0) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(
+    hashToken(providedToken),
+    hashToken(configuredToken)
+  );
 }

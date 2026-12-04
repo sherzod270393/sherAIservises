@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -9,29 +10,35 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: '#F0F7FF',
-        surface: '#FFFFFF',
-        'surface-blue': '#E6F2FF',
+        canvas: 'rgb(var(--bg-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--bg-surface) / <alpha-value>)',
+        'surface-soft': 'rgb(var(--bg-surface-soft) / <alpha-value>)',
         ink: {
-          DEFAULT: '#0A1628',
-          secondary: '#334E68',
-          muted: '#486581',
+          DEFAULT: 'rgb(var(--text-ink) / <alpha-value>)',
+          secondary: 'rgb(var(--text-secondary) / <alpha-value>)',
+          muted: 'rgb(var(--text-muted) / <alpha-value>)',
         },
-        line: '#CCE2F8',
+        line: 'rgb(var(--border-line) / <alpha-value>)',
         accent: {
-          DEFAULT: '#0284C7',
-          hover: '#0369A1',
-          bright: '#38BDF8',
-          soft: '#E0F2FE',
+          DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+          hover: 'rgb(var(--accent-hover) / <alpha-value>)',
+          soft: 'rgb(var(--accent-soft) / <alpha-value>)',
         },
       },
       fontFamily: {
-        sans: ['Manrope Variable', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Consolas', 'Cascadia Code', 'ui-monospace', 'monospace'],
+        sans: [
+          'Manrope Variable',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Segoe UI',
+          'system-ui',
+          'sans-serif',
+        ],
+        mono: ['JetBrains Mono', 'Consolas', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        sky: '0 10px 30px -10px rgba(2, 132, 199, 0.16)',
-        'sky-lg': '0 20px 45px -15px rgba(2, 132, 199, 0.24)',
+        sky: '0 10px 30px -10px rgba(2, 132, 199, 0.22)',
+        'sky-lg': '0 22px 48px -15px rgba(2, 132, 199, 0.30)',
       },
     },
   },

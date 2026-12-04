@@ -2,21 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: 244 249 255;       /* #F4F9FF */
+  --bg-surface: 255 255 255;      /* #FFFFFF */
+  --bg-surface-soft: 232 243 255; /* #E8F3FF */
+  --text-ink: 10 22 40;           /* #0A1628 */
+  --text-secondary: 45 70 98;     /* #2D4662 */
+  --text-muted: 71 96 125;        /* #47607D (~6:1 contrast on light) */
+  --border-line: 204 226 248;     /* #CCE2F8 */
+  --accent: 2 132 199;            /* #0284C7 (single signature accent) */
+  --accent-hover: 3 105 161;      /* #0369A1 */
+  --accent-soft: 224 242 254;     /* #E0F2FE */
+}
+
+html.dark {
+  --bg-canvas: 7 13 23;           /* #070D17 */
+  --bg-surface: 13 23 39;         /* #0D1727 */
+  --bg-surface-soft: 19 33 56;    /* #132138 */
+  --text-ink: 241 247 255;        /* #F1F7FF */
+  --text-secondary: 186 208 232;  /* #BAD0E8 */
+  --text-muted: 140 169 200;      /* #8CA9C8 (~6.5:1 contrast on dark) */
+  --border-line: 32 54 86;        /* #203656 */
+  --accent: 56 189 248;           /* #38BDF8 */
+  --accent-hover: 14 165 233;     /* #0EA5E9 */
+  --accent-soft: 14 42 71;        /* #0E2A47 */
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #F0F7FF;
-    color: #0A1628;
+    background-color: rgb(var(--bg-canvas));
+    color: rgb(var(--text-ink));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-family: 'Manrope Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
   body {
     overflow-x: hidden;
-    background-image:
-      radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
-      radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.10), transparent 40%);
   }
 
   code, .font-mono {
@@ -24,14 +58,20 @@
   }
 
   ::selection {
-    background-color: #BAE6FD;
-    color: #0A1628;
+    background-color: rgb(var(--accent-soft));
+    color: rgb(var(--text-ink));
   }
 }
 
-.bg-sky-grid {
+.bg-tech-grid {
   background-image:
     linear-gradient(to right, rgba(2, 132, 199, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(2, 132, 199, 0.06) 1px, transparent 1px);
   background-size: 40px 40px;
+}
+
+html.dark .bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
 }

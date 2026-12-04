@@ -1,99 +1,159 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
+import type { Locale } from '@/types';
+import type { SiteDictionary } from '@/lib/i18n';
 
-const NAV_ITEMS = [
-  { label: 'Видео', href: '#demos' },
-  { label: 'Кейсы', href: '#cases' },
-  { label: 'Услуги', href: '#services' },
-  { label: 'Продукты и курсы', href: '#products' },
-  { label: 'Обо мне', href: '#about' },
+interface HeaderProps {
+  locale: Locale;
+  onLocaleChange: (next: Locale) => void;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
+  dict: SiteDictionary;
+}
+
+const LOCALES: { code: Locale; label: string }[] = [
+  { code: 'uz', label: 'UZ' },
+  { code: 'ru', label: 'RU' },
+  { code: 'en', label: 'EN' },
 ];
 
-export function Header() {
+export function Header({
+  locale,
+  onLocaleChange,
+  theme,
+  onToggleTheme,
+  dict,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const navItems = [
+    { label: dict.nav.services, href: '#services' },
+    { label: dict.nav.works, href: '#works' },
+    { label: dict.nav.about, href: '#about' },
+    { label: dict.nav.contacts, href: '#contacts' },
+  ];
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-sky-200/80 bg-white/85 shadow-[0_4px_24px_-8px_rgba(2,132,199,0.12)] backdrop-blur-lg">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:h-24 sm:px-6 lg:px-8">
-        {/* Логотип в левом верхнем углу */}
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-lg transition-colors">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
+        {/* Логотип личного бренда в шапке */}
         <Link
           href="/"
-          className="group flex shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-          aria-label="Mirsadikov Sherzod Ai — На главную"
+          className="group flex shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          aria-label="Mirsadikov Sherzod — На главную"
         >
-          <span className="relative flex h-[58px] w-[148px] items-center justify-center overflow-hidden rounded-xl bg-black shadow-md ring-2 ring-sky-400/30 transition-all duration-200 group-hover:scale-[1.02] group-hover:ring-sky-400/70 sm:h-[76px] sm:w-[196px]">
+          <span className="relative flex h-11 w-[84px] items-center justify-center overflow-hidden rounded-xl border border-line bg-[#070B12] shadow-sm transition-transform duration-200 group-hover:scale-[1.02] sm:h-12 sm:w-[96px]">
             <Image
-              src="/images/logo.jpg"
-              alt="Mirsadikov Sherzod Ai"
+              src="/images/brand-banner.jpg"
+              alt="Mirsadikov Sherzod"
               width={1024}
-              height={682}
+              height={576}
               priority
-              className="h-full w-full scale-110 object-contain"
+              className="h-full w-full object-cover"
             />
           </span>
         </Link>
 
-        {/* Десктопная навигация — жирный выразительный шрифт */}
-        <nav className="hidden items-center gap-1.5 md:flex lg:gap-2" aria-label="Основная навигация">
-          {NAV_ITEMS.map((item) => (
+        {/* Одинаковые 4 пункта навигации */}
+        <nav
+          className="hidden items-center gap-1 md:flex lg:gap-2"
+          aria-label="Основная навигация"
+        >
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3.5 py-2 text-sm font-bold tracking-tight text-ink transition-all hover:bg-sky-50 hover:text-accent lg:text-[15px]"
+              className="rounded-lg px-3.5 py-2 text-sm font-bold text-ink transition-colors hover:bg-accent-soft hover:text-accent"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Действие и мобильный переключатель */}
-        <div className="flex items-center gap-3">
-          <a
-            href="#lead-form"
-            className="hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sky transition-all hover:-translate-y-0.5 hover:from-sky-500 hover:to-blue-600 sm:inline-flex"
+        {/* Переключатели языка, темы и бургер-меню */}
+        <div className="flex items-center gap-2">
+          <div
+            className="inline-flex items-center rounded-xl border border-line bg-canvas p-0.5"
+            role="group"
+            aria-label="Язык сайта"
           >
-            <span>Обсудить задачу</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
+            {LOCALES.map((item) => {
+              const active = locale === item.code;
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => onLocaleChange(item.code)}
+                  aria-pressed={active}
+                  className={`rounded-lg px-2 py-1 font-mono text-xs font-bold transition-colors sm:px-2.5 ${
+                    active
+                      ? 'bg-accent text-white shadow-sm'
+                      : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? dict.theme.toLight : dict.theme.toDark}
+            title={theme === 'dark' ? dict.theme.toLight : dict.theme.toDark}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink transition-colors hover:border-accent hover:text-accent"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-sky-200 bg-sky-50/70 text-ink transition-colors hover:bg-sky-100 md:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-ink transition-colors hover:border-accent md:hidden"
             aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
       {/* Мобильное меню */}
       {mobileOpen && (
-        <div className="border-t border-sky-200/80 bg-white/95 px-4 py-4 backdrop-blur-lg md:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Мобильная навигация">
-            {NAV_ITEMS.map((item) => (
+        <div
+          id="mobile-nav-drawer"
+          className="border-t border-line bg-surface px-4 py-4 md:hidden"
+        >
+          <nav className="flex flex-col gap-1.5" aria-label="Мобильная навигация">
+            {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3.5 py-2.5 text-base font-bold text-ink transition-colors hover:bg-sky-50 hover:text-accent"
+                className="rounded-xl px-3.5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-accent-soft hover:text-accent"
               >
                 {item.label}
               </a>
             ))}
-            <a
-              href="#lead-form"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sky"
-            >
-              <span>Обсудить задачу</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
           </nav>
         </div>
       )}

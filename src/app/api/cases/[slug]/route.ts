@@ -33,7 +33,15 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
 
   try {
     const { slug } = await context.params;
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'Некорректный JSON в теле запроса' },
+        { status: 400 }
+      );
+    }
     const parsed = caseUpdateSchema.safeParse(body);
 
     if (!parsed.success) {

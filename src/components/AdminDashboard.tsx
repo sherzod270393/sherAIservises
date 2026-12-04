@@ -125,6 +125,7 @@ export function AdminDashboard() {
       'telegram-bots': { label: 'Telegram-боты', defaultTag: 'Telegram Bots' },
       automation: { label: 'Автоматизация', defaultTag: 'Automation' },
       'ad-media': { label: 'Рекламное медиа', defaultTag: 'Ad Media' },
+      'web-brand': { label: 'Бренд и сайты', defaultTag: 'Personal Brand' },
     };
 
     try {
@@ -241,14 +242,14 @@ export function AdminDashboard() {
   return (
     <div className="min-h-screen bg-canvas">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-semibold text-accent">
+            <span className="font-mono text-xs font-bold text-accent">
               MS / ADMIN
             </span>
-            <span className="text-sm font-semibold text-ink">
+            <h1 className="text-sm font-bold text-ink">
               Управление заявками и кейсами
-            </span>
+            </h1>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -423,6 +424,7 @@ export function AdminDashboard() {
                       <option value="telegram-bots">Telegram-боты</option>
                       <option value="automation">Автоматизация</option>
                       <option value="ad-media">Рекламное медиа</option>
+                      <option value="web-brand">Бренд и сайты</option>
                     </select>
                   </div>
                 </div>
@@ -524,7 +526,9 @@ export function AdminDashboard() {
                   <h3 className="mt-2 text-base font-semibold text-ink">
                     {item.title}
                   </h3>
-                  <p className="mt-1 text-sm text-ink-secondary">{item.result}</p>
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    {item.result || item.task}
+                  </p>
                 </div>
               ))}
             </div>

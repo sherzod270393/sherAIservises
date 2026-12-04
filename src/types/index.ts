@@ -1,15 +1,20 @@
+export type Locale = 'ru' | 'uz' | 'en';
+
 export type CaseCategory =
   | 'ai-agents'
   | 'telegram-bots'
   | 'automation'
-  | 'ad-media';
+  | 'ad-media'
+  | 'web-brand';
 
 export type CaseTag =
   | 'AI Agents'
   | 'Telegram Bots'
   | 'Automation'
   | 'Ad Media'
-  | 'Prompt Engineering';
+  | 'Prompt Engineering'
+  | 'Personal Brand'
+  | 'Web & Apps';
 
 export interface CaseStudy {
   id: string;
@@ -20,10 +25,11 @@ export interface CaseStudy {
   tags: CaseTag[];
   task: string;
   solution: string;
+  capabilities?: string[];
   promptApproach: string;
   tools: string[];
-  result: string;
-  metrics: {
+  result?: string;
+  metrics?: {
     label: string;
     value: string;
   }[];
@@ -36,12 +42,13 @@ export interface ServiceItem {
   slug: string;
   title: string;
   subtitle: string;
+  benefit?: string;
   description: string;
   deliverables: string[];
   timeline: string;
   priceFrom: string;
-  originalPrice?: string;
-  promoLabel?: string;
+  videoSrc?: string;
+  posterSrc?: string;
 }
 
 export type OfferingStatus = 'available' | 'preorder' | 'coming_soon';
@@ -73,13 +80,11 @@ export interface LeadSubmission {
   contact: string;
   company?: string;
   message: string;
+  consent?: boolean;
   status: LeadStatus;
   createdAt: string;
 }
 
-/**
- * Заготовка моделей под будущую монетизацию, платёжные шлюзы и личный кабинет.
- */
 export interface OrderIntent {
   id: string;
   userId: string;

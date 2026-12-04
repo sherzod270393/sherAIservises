@@ -33,6 +33,7 @@ export async function POST(req: NextRequest) {
 
     const result = await generateAssistantReply({
       message: parsed.data.message,
+      locale: parsed.data.locale,
       history: parsed.data.history,
       services: offerings.services,
       products: offerings.products,

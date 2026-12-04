@@ -56,6 +56,7 @@ export async function POST(req: NextRequest) {
       contact: parsed.data.contact,
       company: parsed.data.company || undefined,
       message: parsed.data.message,
+      consent: parsed.data.consent,
       status: 'new',
       createdAt: new Date().toISOString(),
     };

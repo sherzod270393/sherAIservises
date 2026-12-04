@@ -44,7 +44,16 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'Некорректный JSON в теле запроса' },
+        { status: 400 }
+      );
+    }
+
     const parsed = caseCreateSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -58,7 +67,7 @@ export async function POST(req: NextRequest) {
     }
 
     const newCase: CaseStudy = {
-      id: `case-${Date.now()}`,
+      id: `case-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       ...parsed.data,
       createdAt: new Date().toISOString(),
     };

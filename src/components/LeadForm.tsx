@@ -1,32 +1,43 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Send, AlertCircle } from 'lucide-react';
-import type { LeadFormat, ProductOffering, ServiceItem } from '@/types';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Mail,
+  Phone,
+  Send,
+  X,
+} from 'lucide-react';
+import type { LeadFormat } from '@/types';
+import type { SiteDictionary } from '@/lib/i18n';
 
 interface LeadFormProps {
-  services: ServiceItem[];
-  products: ProductOffering[];
+  dict: SiteDictionary;
   preselected?: {
     format: LeadFormat;
     id: string;
     title: string;
   } | null;
+  onClearPreselected?: () => void;
 }
 
-const FORMAT_OPTIONS: { value: LeadFormat; label: string }[] = [
-  { value: 'service', label: 'Услуга' },
-  { value: 'product', label: 'Курс или продукт' },
-  { value: 'partnership', label: 'Сотрудничество' },
-];
+export function LeadForm({
+  dict,
+  preselected,
+  onClearPreselected,
+}: LeadFormProps) {
+  const c = dict.contactSection;
+  const f = c.form;
 
-export function LeadForm({ services, products, preselected }: LeadFormProps) {
   const [format, setFormat] = useState<LeadFormat>('service');
-  const [targetOfferingId, setTargetOfferingId] = useState<string>('');
+  const [targetOfferingId, setTargetOfferingId] = useState('');
+  const [targetOfferingTitle, setTargetOfferingTitle] = useState('');
+
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
-  const [company, setCompany] = useState('');
   const [message, setMessage] = useState('');
+  const [consent, setConsent] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -37,27 +48,30 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
     if (!preselected) return;
     setFormat(preselected.format);
     setTargetOfferingId(preselected.id);
+    setTargetOfferingTitle(preselected.title);
     setSubmittedLeadId(null);
     setErrorMsg(null);
     setFieldErrors({});
   }, [preselected]);
 
-  const availableTargets =
-    format === 'service'
-      ? services.map((s) => ({ id: s.id, title: s.title }))
-      : format === 'product'
-        ? products.map((p) => ({ id: p.id, title: p.title }))
-        : [];
+  const handleClearSelection = () => {
+    setFormat('service');
+    setTargetOfferingId('');
+    setTargetOfferingTitle('');
+    onClearPreselected?.();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setErrorMsg(null);
     setFieldErrors({});
 
-    const selectedTarget = availableTargets.find(
-      (t) => t.id === targetOfferingId
-    );
+    if (!consent) {
+      setFieldErrors({ consent: [f.consentError] });
+      return;
+    }
+
+    setSubmitting(true);
 
     try {
       const res = await fetch('/api/leads', {
@@ -65,12 +79,12 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           format,
-          targetOfferingId: selectedTarget?.id || undefined,
-          targetOfferingTitle: selectedTarget?.title || undefined,
+          targetOfferingId: targetOfferingId || undefined,
+          targetOfferingTitle: targetOfferingTitle || undefined,
           name,
           contact,
-          company,
           message,
+          consent,
         }),
       });
 
@@ -87,9 +101,10 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
       setSubmittedLeadId(data.lead?.id || 'ok');
       setName('');
       setContact('');
-      setCompany('');
       setMessage('');
+      setConsent(false);
       setTargetOfferingId('');
+      setTargetOfferingTitle('');
     } catch {
       setErrorMsg('Ошибка сети. Попробуйте отправить заявку ещё раз.');
     } finally {
@@ -98,129 +113,114 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
   };
 
   return (
-    <section id="lead-form" className="bg-gradient-to-b from-[#F0F7FF] to-sky-100/60 py-16 sm:py-24">
+    <section id="contacts" className="bg-canvas py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 rounded-3xl border border-sky-200/90 bg-white/95 p-6 shadow-sky sm:p-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 rounded-3xl border border-line bg-surface p-6 shadow-sky sm:p-10 lg:grid-cols-12">
+          {/* Левая колонка: прямые контакты */}
           <div className="lg:col-span-5">
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
-              Заявка и предзапись
+              {c.eyebrow}
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Обсудить задачу или записаться на продукт
+              {c.title}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
-              Оставьте контакты и краткое описание задачи. Я изучу контекст и
-              вернусь с конкретным предложением по архитектуре, срокам и
-              стоимости.
+              {c.subtitle}
             </p>
 
-            <div className="mt-8 space-y-3 border-t border-sky-100 pt-6 text-sm text-ink-secondary">
-              <div>
-                <span className="font-mono text-xs font-bold text-sky-700">Форматы:</span>
-                <p className="mt-0.5 font-medium text-ink">
-                  Разработка под ключ • Предзапись на курсы и шаблоны •
-                  Партнёрство
-                </p>
-              </div>
-              <div>
-                <span className="font-mono text-xs font-bold text-sky-700">
-                  Прямая связь:
-                </span>
-                <p className="mt-0.5 font-mono text-xs font-semibold text-ink sm:text-sm">
-                  +998994894049 · +998770013334 · Помощник: +998952251122
-                </p>
-              </div>
-              <div>
-                <span className="font-mono text-xs font-bold text-sky-700">
-                  Офис:
-                </span>
-                <p className="mt-0.5 text-ink">
-                  г. Ташкент, Шайхонтохурский район, ул. Bog&apos;ko&apos;cha 20
-                </p>
-              </div>
+            <div className="mt-8 space-y-3 border-t border-line pt-6">
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted">
+                {c.directTitle}
+              </p>
+
+              <a
+                href="tel:+998952251122"
+                className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3.5 transition-colors hover:border-accent"
+              >
+                <Phone className="h-4 w-4 shrink-0 text-accent" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-ink-muted">
+                    {c.phoneLabel}
+                  </span>
+                  <span className="font-mono text-sm font-bold text-ink">
+                    +998952251122
+                  </span>
+                </div>
+              </a>
+
+              <a
+                href="https://t.me/Shavkatovich_Entrepreneur"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3.5 transition-colors hover:border-accent"
+              >
+                <Send className="h-4 w-4 shrink-0 text-accent" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-ink-muted">
+                    {c.telegramLabel}
+                  </span>
+                  <span className="break-all font-mono text-sm font-bold text-accent">
+                    @Shavkatovich_Entrepreneur
+                  </span>
+                </div>
+              </a>
+
+              <a
+                href="mailto:mirsadikov@mail.ru"
+                className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3.5 transition-colors hover:border-accent"
+              >
+                <Mail className="h-4 w-4 shrink-0 text-accent" />
+                <div>
+                  <span className="block text-[11px] font-semibold text-ink-muted">
+                    {c.emailLabel}
+                  </span>
+                  <span className="break-all font-mono text-sm font-bold text-ink">
+                    mirsadikov@mail.ru
+                  </span>
+                </div>
+              </a>
             </div>
           </div>
 
-          <div className="lg:col-span-7">
+          {/* Правая колонка: форма заявки */}
+          <div id="lead-form" className="lg:col-span-7">
             {submittedLeadId ? (
-              <div className="flex h-full flex-col items-start justify-center rounded-xl border border-accent/20 bg-accent-soft/50 p-6 sm:p-8">
+              <div className="flex h-full flex-col items-start justify-center rounded-2xl border border-accent/30 bg-surface-soft/70 p-6 sm:p-8">
                 <CheckCircle2 className="h-8 w-8 text-accent" />
-                <h3 className="mt-4 text-xl font-semibold text-ink">
-                  Заявка успешно отправлена
+                <h3 className="mt-4 text-xl font-extrabold text-ink">
+                  {f.successTitle}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  Данные сохранены в системе (идентификатор:{' '}
-                  <span className="font-mono text-ink">{submittedLeadId}</span>).
-                  Свяжусь с вами по указанному контакту в ближайшее время.
+                  {f.successText}{' '}
+                  <span className="font-mono font-bold text-ink">
+                    {submittedLeadId}
+                  </span>
+                  ).
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmittedLeadId(null)}
-                  className="mt-6 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-ink/40"
+                  className="mt-6 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-bold text-ink hover:border-accent"
                 >
-                  Отправить ещё одну заявку
+                  {f.anotherBtn}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                {/* Выбор формата */}
-                <div>
-                  <label className="block font-mono text-xs uppercase tracking-wider text-ink-muted">
-                    Формат обращения
-                  </label>
-                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {FORMAT_OPTIONS.map((opt) => {
-                      const active = format === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => {
-                            setFormat(opt.value);
-                            setTargetOfferingId('');
-                          }}
-                          className={`rounded-xl border px-3 py-2.5 text-sm font-bold transition-all ${
-                            active
-                              ? 'border-sky-500 bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-sky'
-                              : 'border-sky-200 bg-sky-50/50 text-ink hover:border-sky-400 hover:bg-sky-50 hover:text-accent'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Выбор конкретной услуги или продукта */}
-                {availableTargets.length > 0 && (
-                  <div>
-                    <label
-                      htmlFor="targetOffering"
-                      className="block text-sm font-medium text-ink"
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                {targetOfferingTitle && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-xs">
+                    <span className="font-semibold text-ink">
+                      <span className="text-accent">{f.selectedPrefix}</span>{' '}
+                      {targetOfferingTitle}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleClearSelection}
+                      className="inline-flex shrink-0 items-center gap-1 font-bold text-accent hover:underline"
                     >
-                      {format === 'service'
-                        ? 'Интересующая услуга (опционально)'
-                        : 'Выбранный курс или продукт'}
-                    </label>
-                    <select
-                      id="targetOffering"
-                      value={targetOfferingId}
-                      onChange={(e) => setTargetOfferingId(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none"
-                    >
-                      <option value="">
-                        {format === 'service'
-                          ? 'Не выбрано / комплексная задача'
-                          : 'Выберите продукт или курс'}
-                      </option>
-                      {availableTargets.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.title}
-                        </option>
-                      ))}
-                    </select>
+                      <X className="h-3.5 w-3.5" />
+                      <span>{f.clearSelected}</span>
+                    </button>
                   </div>
                 )}
 
@@ -228,9 +228,9 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                   <div>
                     <label
                       htmlFor="leadName"
-                      className="block text-sm font-medium text-ink"
+                      className="block text-sm font-bold text-ink"
                     >
-                      Имя *
+                      {f.nameLabel}
                     </label>
                     <input
                       id="leadName"
@@ -238,11 +238,12 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Как к вам обращаться"
-                      className="mt-1.5 w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                      placeholder={f.namePlaceholder}
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                     />
                     {fieldErrors.name && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p role="alert" className="mt-1 text-xs font-medium text-red-600">
                         {fieldErrors.name[0]}
                       </p>
                     )}
@@ -251,9 +252,9 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                   <div>
                     <label
                       htmlFor="leadContact"
-                      className="block text-sm font-medium text-ink"
+                      className="block text-sm font-bold text-ink"
                     >
-                      Telegram / Email / Телефон *
+                      {f.contactLabel}
                     </label>
                     <input
                       id="leadContact"
@@ -261,11 +262,12 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                       required
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
-                      placeholder="@username или email@domain.com"
-                      className="mt-1.5 w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                      placeholder={f.contactPlaceholder}
+                      aria-invalid={Boolean(fieldErrors.contact)}
+                      className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                     />
                     {fieldErrors.contact && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p role="alert" className="mt-1 text-xs font-medium text-red-600">
                         {fieldErrors.contact[0]}
                       </p>
                     )}
@@ -274,27 +276,10 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
 
                 <div>
                   <label
-                    htmlFor="leadCompany"
-                    className="block text-sm font-medium text-ink"
-                  >
-                    Компания или проект (опционально)
-                  </label>
-                  <input
-                    id="leadCompany"
-                    type="text"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Название проекта или ниша"
-                    className="mt-1.5 w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
                     htmlFor="leadMessage"
-                    className="block text-sm font-medium text-ink"
+                    className="block text-sm font-bold text-ink"
                   >
-                    Задача или комментарий *
+                    {f.taskLabel}
                   </label>
                   <textarea
                     id="leadMessage"
@@ -302,18 +287,44 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                     required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Опишите текущую задачу, желаемый результат или вопрос по продукту..."
-                    className="mt-1.5 w-full rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                    placeholder={f.taskPlaceholder}
+                    aria-invalid={Boolean(fieldErrors.message)}
+                    className="mt-1.5 w-full rounded-xl border border-line bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                   />
                   {fieldErrors.message && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p role="alert" className="mt-1 text-xs font-medium text-red-600">
                       {fieldErrors.message[0]}
                     </p>
                   )}
                 </div>
 
+                <div>
+                  <label
+                    htmlFor="leadConsent"
+                    className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-ink-secondary sm:text-sm"
+                  >
+                    <input
+                      id="leadConsent"
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                      aria-invalid={Boolean(fieldErrors.consent)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-accent"
+                    />
+                    <span>{f.consentText}</span>
+                  </label>
+                  {fieldErrors.consent && (
+                    <p role="alert" className="mt-1 text-xs font-medium text-red-600">
+                      {fieldErrors.consent[0]}
+                    </p>
+                  )}
+                </div>
+
                 {errorMsg && (
-                  <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700"
+                  >
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{errorMsg}</span>
                   </div>
@@ -322,10 +333,10 @@ export function LeadForm({ services, products, preselected }: LeadFormProps) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sky transition-all hover:from-sky-500 hover:to-blue-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-bold text-white shadow-sky transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   <Send className="h-4 w-4" />
-                  <span>{submitting ? 'Отправка...' : 'Отправить заявку'}</span>
+                  <span>{submitting ? f.submittingBtn : f.submitBtn}</span>
                 </button>
               </form>
             )}

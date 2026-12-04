@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Bot, Send, X, Sparkles, ArrowRight } from 'lucide-react';
+import { ArrowRight, Bot, Send, X } from 'lucide-react';
 import type { AssistantAction, AssistantReply } from '@/lib/assistant';
+import type { Locale } from '@/types';
+import type { SiteDictionary } from '@/lib/i18n';
 
 interface ChatMessage {
   id: string;
@@ -12,26 +14,14 @@ interface ChatMessage {
 }
 
 interface AiAssistantWidgetProps {
+  locale: Locale;
+  dict: SiteDictionary;
   onSelectOffering: (offering: {
     format: 'service' | 'product';
     id: string;
     title: string;
   }) => void;
 }
-
-const INITIAL_MESSAGE: ChatMessage = {
-  id: 'welcome',
-  role: 'assistant',
-  content:
-    'Здравствуйте! Я ИИ-помощник Mirsadikov Sherzod.\n\nПомогу выбрать услугу, расскажу о сроках и кейсах. Сейчас действует **акция 1 месяц**: все услуги под ключ стоят до $100 (от $49 до $95) вместо $499.',
-};
-
-const QUICK_PROMPTS = [
-  'Какие сейчас цены?',
-  'Расскажи про акцию',
-  'Нужен Telegram-бот',
-  'Какие есть кейсы?',
-];
 
 function renderFormattedText(text: string) {
   return text.split('\n').map((line, lineIdx) => {
@@ -41,7 +31,7 @@ function renderFormattedText(text: string) {
         {parts.map((part, partIdx) => {
           if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
             return (
-              <strong key={partIdx} className="font-semibold text-ink">
+              <strong key={partIdx} className="font-bold text-ink">
                 {part.slice(2, -2)}
               </strong>
             );
@@ -53,14 +43,30 @@ function renderFormattedText(text: string) {
   });
 }
 
-export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) {
+export function AiAssistantWidget({
+  locale,
+  dict,
+  onSelectOffering,
+}: AiAssistantWidgetProps) {
+  const a = dict.assistant;
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    { id: 'welcome', role: 'assistant', content: a.welcome },
+  ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0]?.id === 'welcome') {
+        return [{ id: 'welcome', role: 'assistant', content: a.welcome }];
+      }
+      return prev;
+    });
+  }, [a.welcome]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -72,9 +78,7 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
     inputRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
+      if (e.key === 'Escape') setIsOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -101,6 +105,7 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: text,
+          locale,
           history: nextMessages
             .filter((m) => m.id !== 'welcome')
             .slice(-8)
@@ -113,10 +118,7 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
       };
 
       const replyContent =
-        res.ok && data.reply
-          ? data.reply
-          : data.error ||
-            'Не удалось получить ответ прямо сейчас. Вы можете оставить заявку в форме на сайте.';
+        res.ok && data.reply ? data.reply : data.error || a.networkError;
 
       setMessages((prev) => [
         ...prev,
@@ -133,12 +135,11 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
         {
           id: `assistant-err-${Date.now()}`,
           role: 'assistant',
-          content:
-            'Временный сбой сети. Попробуйте задать вопрос ещё раз или оставьте контакты в форме заявки ниже.',
+          content: a.networkError,
           action: {
             type: 'scroll',
-            href: '#lead-form',
-            label: 'Перейти к заявке →',
+            href: '#contacts',
+            label: `${dict.nav.contacts} →`,
           },
         },
       ]);
@@ -148,6 +149,11 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
   };
 
   const handleAction = (action: AssistantAction) => {
+    if (action.type === 'external' && action.href) {
+      window.open(action.href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
     if (
       action.type === 'select_offering' &&
       action.format &&
@@ -167,9 +173,7 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
       setIsOpen(false);
       const targetId = action.href.replace(/^#/, '');
       const el = document.getElementById(targetId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -183,22 +187,21 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
       {isOpen ? (
         <div
           role="dialog"
-          aria-label="ИИ-помощник Mirsadikov Sherzod"
-          className="flex h-[500px] max-h-[calc(100vh-2rem)] w-[370px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sky-lg"
+          aria-label={a.headerTitle}
+          className="flex h-[480px] max-h-[calc(100vh-2rem)] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sky-lg"
         >
-          {/* Шапка чата */}
-          <div className="flex items-center justify-between border-b border-sky-500/20 bg-gradient-to-r from-sky-600 to-blue-600 px-4 py-3 text-white">
+          <div className="flex items-center justify-between border-b border-line bg-accent px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-sm">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
                 <Bot className="h-4 w-4" />
               </div>
               <div>
                 <div className="text-sm font-bold leading-tight">
-                  ИИ-помощник
+                  {a.headerTitle}
                 </div>
-                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-sky-100">
+                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/85">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-                  <span>Онлайн · Вопросы и расчёт стоимости</span>
+                  <span>{a.headerSub}</span>
                 </div>
               </div>
             </div>
@@ -206,21 +209,14 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="rounded-lg p-1.5 text-sky-100 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-              aria-label="Закрыть чат помощника"
+              className="rounded-lg p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+              aria-label="Закрыть чат"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Промо-строка */}
-          <div className="flex items-center gap-1.5 border-b border-sky-100 bg-sky-50 px-4 py-2 text-[11px] font-bold text-sky-700">
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span>Акция 1 месяц: услуги до $100 вместо $499</span>
-          </div>
-
-          {/* Сообщения */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[#F4F9FF] p-4">
+          <div className="flex-1 space-y-3 overflow-y-auto bg-canvas p-4">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -231,8 +227,8 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
                 <div
                   className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:text-[13px] ${
                     msg.role === 'user'
-                      ? 'rounded-br-sm bg-gradient-to-r from-sky-600 to-blue-600 font-medium text-white shadow-sm'
-                      : 'rounded-bl-sm border border-sky-200/80 bg-white text-ink-secondary shadow-sm'
+                      ? 'rounded-br-sm bg-accent font-medium text-white'
+                      : 'rounded-bl-sm border border-line bg-surface text-ink-secondary'
                   }`}
                 >
                   {msg.role === 'user' ? (
@@ -248,7 +244,7 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
                   <button
                     type="button"
                     onClick={() => handleAction(msg.action!)}
-                    className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-accent/30 bg-surface px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent-soft"
+                    className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-accent/30 bg-surface px-3 py-1.5 text-xs font-bold text-accent transition-colors hover:bg-accent-soft"
                   >
                     <span>{msg.action.label}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -260,19 +256,19 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
             {loading && (
               <div className="flex items-start">
                 <div className="rounded-2xl rounded-bl-sm border border-line bg-surface px-3.5 py-2.5 text-xs text-ink-muted">
-                  Печатает ответ…
+                  {a.typing}
                 </div>
               </div>
             )}
 
             {messages.length === 1 && !loading && (
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {QUICK_PROMPTS.map((prompt) => (
+                {a.quickPrompts.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
                     onClick={() => void sendQuestion(prompt)}
-                    className="rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                    className="rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-semibold text-ink-secondary transition-colors hover:border-accent hover:text-accent"
                   >
                     {prompt}
                   </button>
@@ -283,7 +279,6 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
             <div ref={listEndRef} />
           </div>
 
-          {/* Поле ввода */}
           <form
             onSubmit={handleSubmit}
             className="flex items-center gap-2 border-t border-line bg-surface p-3"
@@ -293,15 +288,15 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Задайте вопрос по услугам или ценам..."
+              placeholder={a.placeholder}
               maxLength={1000}
-              className="flex-1 rounded-lg border border-line bg-canvas px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
+              className="flex-1 rounded-xl border border-line bg-canvas px-3 py-2 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none sm:text-sm"
             />
             <button
               type="submit"
               disabled={!input.trim() || loading}
-              aria-label="Отправить вопрос"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-surface transition-colors hover:bg-accent disabled:opacity-40"
+              aria-label="Отправить"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-colors hover:bg-accent-hover disabled:opacity-40"
             >
               <Send className="h-4 w-4" />
             </button>
@@ -311,15 +306,12 @@ export function AiAssistantWidget({ onSelectOffering }: AiAssistantWidgetProps) 
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Открыть ИИ-помощника"
-          className="group flex items-center gap-2.5 rounded-full border border-sky-400/40 bg-gradient-to-r from-sky-600 to-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sky-lg transition-all hover:-translate-y-0.5 hover:from-sky-500 hover:to-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          aria-label={a.buttonLabel}
+          className="group flex items-center gap-2.5 rounded-full border border-accent/30 bg-accent px-5 py-3 text-sm font-bold text-white shadow-sky-lg transition-transform hover:-translate-y-0.5 hover:bg-accent-hover"
         >
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-300" />
-          </span>
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
           <Bot className="h-4 w-4" />
-          <span>ИИ-помощник</span>
+          <span>{a.buttonLabel}</span>
         </button>
       )}
     </div>
